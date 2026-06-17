@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tablas de Amortización · FinanceCalc Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --page-bg:#E7EDEF;
+    --grid-line:#d6dee1;
+    --ink:#16213E;
+    --ink-soft:#475066;
+    --paper:#FFFFFF;
+    --amber:#C99A2E;
+    --amber-deep:#9C741C;
+    --terracotta:#BB5A40;
+    --green:#3F6B4C;
+    --red:#A6402F;
+    --hairline: rgba(22,33,62,0.18);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background-color:var(--page-bg);
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size:28px 28px;
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    line-height:1.5;
+  }
+  .page{ max-width:1100px; margin:0 auto; padding:48px 24px 80px; }
+
+  .masthead{ border-bottom:2px solid var(--ink); padding-bottom:22px; margin-bottom:30px; }
+  .eyebrow{ font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--amber-deep); margin:0 0 10px; font-weight:600; }
+  h1{ font-family:'Spectral',serif; font-weight:600; font-size:clamp(28px,4vw,42px); margin:0 0 10px; letter-spacing:-0.01em; }
+  .lede{ max-width:680px; color:var(--ink-soft); font-size:15.5px; margin:0; }
+
+  .input-card{ background:var(--paper); border:1.5px solid var(--ink); border-radius:6px; padding:28px 30px; margin-bottom:28px; }
+  .input-card h2{ font-family:'Spectral',serif; font-size:19px; font-weight:600; margin:0 0 4px; }
+  .input-card .hint{ color:var(--ink-soft); font-size:13px; margin:0 0 20px; }
+  .input-grid{ display:grid; grid-template-columns: 1.3fr 1fr 1fr 1fr 1fr; gap:16px; align-items:end; }
+  @media (max-width:900px){ .input-grid{ grid-template-columns: 1fr 1fr; } }
+  @media (max-width:520px){ .input-grid{ grid-template-columns: 1fr; } }
+  .field label{ display:block; font-size:12px; font-weight:600; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.05em; margin-bottom:7px; }
+  .field input, .field select{
+    width:100%; padding:11px 12px; border:1.5px solid var(--hairline); border-radius:3px;
+    font-family:'IBM Plex Mono',monospace; font-size:14.5px; background:#FBFBF9; color:var(--ink);
+  }
+  .field input:focus, .field select:focus{ outline:none; border-color:var(--amber-deep); box-shadow:0 0 0 3px rgba(201,154,46,0.18); }
+  .btn-primary{
+    background:var(--ink); color:#fff; border:none; padding:13px 22px; font-family:'IBM Plex Mono',monospace;
+    font-weight:600; font-size:14px; letter-spacing:.03em; border-radius:3px; cursor:pointer; white-space:nowrap;
+  }
+  .btn-primary:hover{ background:#222f55; }
+  .btn-primary:focus-visible{ outline:2px solid var(--amber-deep); outline-offset:2px; }
+  .form-actions{ margin-top:18px; display:flex; align-items:center; gap:16px; }
+  .error-msg{ color:var(--red); font-size:13px; font-family:'IBM Plex Mono',monospace; }
+
+  .tabs{ display:flex; gap:6px; flex-wrap:wrap; }
+  .tab{
+    font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600; letter-spacing:.02em;
+    background:transparent; border:1.5px solid var(--ink); border-bottom:none; color:var(--ink-soft);
+    padding:12px 18px 11px; border-radius:6px 6px 0 0; cursor:pointer; position:relative; top:1px;
+  }
+  .tab:hover{ color:var(--ink); background:rgba(201,154,46,0.08); }
+  .tab.active{ background:var(--paper); color:var(--ink); border-bottom:2px solid var(--paper); }
+  .tab:focus-visible{ outline:2px solid var(--amber-deep); outline-offset:2px; }
+
+  .output-panel{ background:var(--paper); border:1.5px solid var(--ink); border-radius:0 6px 6px 6px; padding:30px; }
+  .view{ display:none; }
+  .view.active{ display:block; }
+
+  .summary-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:26px; }
+  @media (max-width:700px){ .summary-row{ grid-template-columns:1fr; } }
+  .summary-tile{ background:#FCF6E8; border:1.5px solid var(--amber); border-radius:4px; padding:16px; text-align:center; }
+  .summary-tile .label{ font-family:'IBM Plex Mono',monospace; font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--amber-deep); font-weight:600; margin-bottom:6px; }
+  .summary-tile .value{ font-family:'Spectral',serif; font-size:21px; font-weight:700; color:var(--ink); }
+
+  .chart-card{ background:#F8F9F6; border:1.5px solid var(--hairline); border-radius:6px; padding:22px; margin-bottom:26px; }
+  .chart-card h3{ font-family:'Spectral',serif; font-size:16.5px; font-weight:600; margin:0 0 14px; }
+  .legend{ display:flex; gap:22px; margin-top:12px; font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--ink-soft); }
+  .legend span{ display:inline-flex; align-items:center; gap:7px; }
+  .swatch{ width:11px; height:11px; border-radius:2px; display:inline-block; }
+
+  .table-card{ border:1.5px solid var(--ink); border-radius:6px; overflow:hidden; }
+  .table-card-head{ display:flex; justify-content:space-between; align-items:center; padding:16px 20px; border-bottom:1.5px solid var(--hairline); background:#fbfbf9; }
+  .table-card-head h3{ font-family:'Spectral',serif; font-size:16.5px; font-weight:600; margin:0; }
+  .btn-ghost{ background:none; border:1.5px solid var(--ink); color:var(--ink); font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:600; padding:7px 12px; border-radius:3px; cursor:pointer; }
+  .btn-ghost:hover{ background:var(--ink); color:#fff; }
+  .table-scroll{ overflow:auto; max-height:560px; }
+  table.amort{ width:100%; border-collapse:collapse; font-family:'IBM Plex Mono',monospace; font-size:12.5px; }
+  table.amort thead th{ position:sticky; top:0; background:var(--ink); color:#fff; padding:10px 12px; text-align:right; font-size:10.5px; text-transform:uppercase; letter-spacing:.04em; white-space:nowrap; }
+  table.amort thead th:first-child{ text-align:left; }
+  table.amort td{ padding:7px 12px; text-align:right; border-bottom:1px solid var(--hairline); white-space:nowrap; }
+  table.amort td:first-child{ text-align:left; color:var(--ink-soft); }
+  table.amort tbody tr:nth-child(even){ background:#F6F7F4; }
+  table.amort tfoot td{ font-weight:700; border-top:2px solid var(--ink); background:#FCF6E8; }
+  table.amort.compare{ font-size:13.5px; }
+  table.amort.compare td:first-child{ font-weight:600; color:var(--ink); }
+
+  .recommendation{ margin-top:22px; padding:18px 20px; background:#F1F5F0; border:1.5px solid var(--green); border-radius:6px; font-size:13.5px; color:var(--ink-soft); line-height:1.65; }
+  .recommendation .rec-label{ font-family:'IBM Plex Mono',monospace; font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--green); font-weight:600; display:block; margin-bottom:8px; }
+
+  .reference{ margin-top:40px; border-top:1.5px solid var(--ink); padding-top:20px; color:var(--ink-soft); font-size:13px; }
+
+  @media print{
+    body{ background:none; }
+    .masthead .lede, .input-card, .tabs, .chart-card, .summary-row, .btn-ghost, .reference{ display:none !important; }
+    .output-panel{ border:none; padding:0; }
+    .table-scroll{ max-height:none; overflow:visible; }
+    .view{ display:none; }
+    .view.active{ display:block; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="masthead">
+    <p class="eyebrow">FinanceCalc Pro · Módulo 8</p>
+    <h1>Tablas de Amortización</h1>
+    <p class="lede">Genera la tabla completa de pago de un crédito con Sistema Francés (cuota constante) o Sistema Alemán (cuota decreciente), y compara ambos sistemas para decidir cuál conviene más.</p>
+  </header>
+
+  <section class="input-card">
+    <h2>Datos del crédito</h2>
+    <p class="hint">La tasa debe ser la tasa efectiva correspondiente al periodo de pago. Si tienes una tasa nominal o anual, convviértela primero en el Módulo 1 — Conversor de Tasas.</p>
+    <form id="form-amort">
+      <div class="input-grid">
+        <div class="field">
+          <label for="monto">Monto del crédito</label>
+          <input type="number" id="monto" min="1" step="1" value="10000000">
+        </div>
+        <div class="field">
+          <label for="tasa">Tasa por periodo (%)</label>
+          <input type="number" id="tasa" min="0.0001" step="0.0001" value="2">
+        </div>
+        <div class="field">
+          <label for="periodicidad">Periodicidad de pago</label>
+          <select id="periodicidad">
+            <option value="mensual" selected>Mensual</option>
+            <option value="bimestral">Bimestral</option>
+            <option value="trimestral">Trimestral</option>
+            <option value="semestral">Semestral</option>
+            <option value="anual">Anual</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cuotas">Número de cuotas</label>
+          <input type="number" id="cuotas" min="1" max="600" step="1" value="12">
+        </div>
+        <div class="field">
+          <label for="fecha">Fecha de desembolso</label>
+          <input type="date" id="fecha">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn-primary">Generar tabla de amortización</button>
+        <span class="error-msg" id="err-amort"></span>
+      </div>
+    </form>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="Sistema de amortización">
+    <button class="tab active" data-tab="frances" role="tab" aria-selected="true">Sistema Francés</button>
+    <button class="tab" data-tab="aleman" role="tab" aria-selected="false">Sistema Alemán</button>
+    <button class="tab" data-tab="comparar" role="tab" aria-selected="false">Comparar Sistemas</button>
+  </nav>
+
+  <main class="output-panel">
+
+    <div class="view active" id="view-frances">
+      <div class="summary-row" id="summary-frances"></div>
+      <div class="chart-card">
+        <h3>Composición de la cuota a través del tiempo</h3>
+        <div id="chart-frances"></div>
+        <div class="legend">
+          <span><span class="swatch" style="background:var(--terracotta)"></span>Interés</span>
+          <span><span class="swatch" style="background:var(--amber)"></span>Abono a capital</span>
+        </div>
+      </div>
+      <div class="table-card">
+        <div class="table-card-head">
+          <h3>Tabla — Sistema Francés (cuota constante)</h3>
+          <button class="btn-ghost" onclick="window.print()">Imprimir</button>
+        </div>
+        <div class="table-scroll" id="table-frances"></div>
+      </div>
+    </div>
+
+    <div class="view" id="view-aleman">
+      <div class="summary-row" id="summary-aleman"></div>
+      <div class="chart-card">
+        <h3>Composición de la cuota a través del tiempo</h3>
+        <div id="chart-aleman"></div>
+        <div class="legend">
+          <span><span class="swatch" style="background:var(--terracotta)"></span>Interés</span>
+          <span><span class="swatch" style="background:var(--amber)"></span>Abono a capital</span>
+        </div>
+      </div>
+      <div class="table-card">
+        <div class="table-card-head">
+          <h3>Tabla — Sistema Alemán (cuota decreciente)</h3>
+          <button class="btn-ghost" onclick="window.print()">Imprimir</button>
+        </div>
+        <div class="table-scroll" id="table-aleman"></div>
+      </div>
+    </div>
+
+    <div class="view" id="view-comparar">
+      <div id="compare-table"></div>
+      <div class="recommendation" id="compare-rec"></div>
+      <div class="chart-card" style="margin-top:24px;">
+        <h3>Evolución de la cuota: Francés vs. Alemán</h3>
+        <div id="chart-compare"></div>
+        <div class="legend">
+          <span><span class="swatch" style="background:var(--ink)"></span>Francés (constante)</span>
+          <span><span class="swatch" style="background:var(--terracotta)"></span>Alemán (decreciente)</span>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <p class="reference">Convención: la tasa ingresada se trata como efectiva para el periodo de pago seleccionado. El interés de cada cuota se calcula siempre sobre el saldo pendiente al inicio del periodo.</p>
+
+</div>
+
+<script>
+  // ---------- helpers ----------
+  function fmtCOP(x){ return '$ ' + Math.round(x).toLocaleString('es-CO'); }
+  function fmtPct(x,d=4){ return (x*100).toLocaleString('es-CO',{minimumFractionDigits:d,maximumFractionDigits:d}) + '%'; }
+  function fmtDate(d){ return d.toLocaleDateString('es-CO', {day:'2-digit', month:'2-digit', year:'numeric'}); }
+
+  const PAY_PERIODS = {
+    mensual:{label:'Mensual', months:1},
+    bimestral:{label:'Bimestral', months:2},
+    trimestral:{label:'Trimestral', months:3},
+    semestral:{label:'Semestral', months:6},
+    anual:{label:'Anual', months:12},
+  };
+
+  function addMonths(date, m){ const d = new Date(date); d.setMonth(d.getMonth() + m); return d; }
+
+  // ---------- amortization math ----------
+  function generarFrances(P, i, n, startDate, stepMonths){
+    const cuota = i === 0 ? P / n : (P * i) / (1 - Math.pow(1 + i, -n));
+    let saldo = P;
+    const rows = [];
+    for (let k = 1; k <= n; k++){
+      const interes = saldo * i;
+      let abono = cuota - interes;
+      let saldoFinal = saldo - abono;
+      let cuotaRow = cuota;
+      if (k === n){ abono = saldo; saldoFinal = 0; cuotaRow = abono + interes; }
+      rows.push({ n:k, fecha: addMonths(startDate, stepMonths * k), saldoInicial: saldo, cuota: cuotaRow, interes, abono, saldoFinal });
+      saldo = saldoFinal;
+    }
+    return rows;
+  }
+
+  function generarAleman(P, i, n, startDate, stepMonths){
+    const abonoFijo = P / n;
+    let saldo = P;
+    const rows = [];
+    for (let k = 1; k <= n; k++){
+      const interes = saldo * i;
+      let abono = abonoFijo;
+      let saldoFinal = saldo - abono;
+      if (k === n){ abono = saldo; saldoFinal = 0; }
+      const cuota = abono + interes;
+      rows.push({ n:k, fecha: addMonths(startDate, stepMonths * k), saldoInicial: saldo, cuota, interes, abono, saldoFinal });
+      saldo = saldoFinal;
+    }
+    return rows;
+  }
+
+  function totales(rows){
+    const totalInteres = rows.reduce((s,r) => s + r.interes, 0);
+    const totalAbono = rows.reduce((s,r) => s + r.abono, 0);
+    const totalCuota = rows.reduce((s,r) => s + r.cuota, 0);
+    return { totalInteres, totalAbono, totalCuota };
+  }
+
+  // ---------- rendering: summary tiles ----------
+  function renderSummary(elId, rows, tot){
+    document.getElementById(elId).innerHTML = `
+      <div class="summary-tile"><div class="label">Total intereses</div><div class="value">${fmtCOP(tot.totalInteres)}</div></div>
+      <div class="summary-tile"><div class="label">Total pagado</div><div class="value">${fmtCOP(tot.totalCuota)}</div></div>
+      <div class="summary-tile"><div class="label">Cuota inicial → final</div><div class="value" style="font-size:16px;">${fmtCOP(rows[0].cuota)} → ${fmtCOP(rows[rows.length-1].cuota)}</div></div>
+    `;
+  }
+
+  // ---------- rendering: table ----------
+  function tableHTML(rows, variant){
+    const headFrances = ['N°','Fecha','Saldo Inicial','Cuota','Interés','Abono a Capital','Saldo Final'];
+    const headAleman  = ['N°','Fecha','Saldo Inicial','Abono a Capital','Interés','Cuota','Saldo Final'];
+    const head = variant === 'frances' ? headFrances : headAleman;
+    const tot = totales(rows);
+
+    const bodyRows = rows.map(r => {
+      if (variant === 'frances'){
+        return `<tr><td>${r.n}</td><td>${fmtDate(r.fecha)}</td><td>${fmtCOP(r.saldoInicial)}</td><td>${fmtCOP(r.cuota)}</td><td>${fmtCOP(r.interes)}</td><td>${fmtCOP(r.abono)}</td><td>${fmtCOP(r.saldoFinal)}</td></tr>`;
+      } else {
+        return `<tr><td>${r.n}</td><td>${fmtDate(r.fecha)}</td><td>${fmtCOP(r.saldoInicial)}</td><td>${fmtCOP(r.abono)}</td><td>${fmtCOP(r.interes)}</td><td>${fmtCOP(r.cuota)}</td><td>${fmtCOP(r.saldoFinal)}</td></tr>`;
+      }
+    }).join('');
+
+    const totalRow = variant === 'frances'
+      ? `<tr><td colspan="3">TOTALES</td><td>${fmtCOP(tot.totalCuota)}</td><td>${fmtCOP(tot.totalInteres)}</td><td>${fmtCOP(tot.totalAbono)}</td><td>—</td></tr>`
+      : `<tr><td colspan="3">TOTALES</td><td>${fmtCOP(tot.totalAbono)}</td><td>${fmtCOP(tot.totalInteres)}</td><td>${fmtCOP(tot.totalCuota)}</td><td>—</td></tr>`;
+
+    return `<table class="amort"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${bodyRows}</tbody><tfoot>${totalRow}</tfoot></table>`;
+  }
+
+  // ---------- rendering: stacked bar chart ----------
+  function stackedBarChartSVG(rows){
+    const W = 760, H = 220;
+    const n = rows.length;
+    const maxCuota = Math.max(...rows.map(r => r.cuota));
+    const bw = W / n;
+    let bars = '';
+    rows.forEach((r, idx) => {
+      const x = idx * bw;
+      const totalH = (r.cuota / maxCuota) * H;
+      const interesH = (r.interes / r.cuota) * totalH;
+      const capitalH = totalH - interesH;
+      const w = Math.max(bw - 0.6, 0.4);
+      bars += `<rect x="${x.toFixed(2)}" y="${(H - totalH).toFixed(2)}" width="${w.toFixed(2)}" height="${interesH.toFixed(2)}" fill="#BB5A40"></rect>`;
+      bars += `<rect x="${x.toFixed(2)}" y="${(H - capitalH).toFixed(2)}" width="${w.toFixed(2)}" height="${capitalH.toFixed(2)}" fill="#C99A2E"></rect>`;
+    });
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:220px;display:block;">
+      <line x1="0" y1="${H}" x2="${W}" y2="${H}" stroke="#16213E" stroke-width="1.5"></line>
+      ${bars}
+    </svg>`;
+  }
+
+  // ---------- rendering: line chart (comparison) ----------
+  function lineChartSVG(seriesArr){
+    const W = 760, H = 220;
+    const n = seriesArr[0].data.length;
+    const maxVal = Math.max(...seriesArr.flatMap(s => s.data));
+    const stepX = n > 1 ? W / (n - 1) : W;
+    let lines = '';
+    seriesArr.forEach(s => {
+      const points = s.data.map((v, idx) => `${(idx * stepX).toFixed(2)},${(H - (v / maxVal) * H * 0.92).toFixed(2)}`).join(' ');
+      lines += `<polyline points="${points}" fill="none" stroke="${s.color}" stroke-width="2.5"></polyline>`;
+    });
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:220px;display:block;">
+      <line x1="0" y1="${H}" x2="${W}" y2="${H}" stroke="#16213E" stroke-width="1.5"></line>
+      ${lines}
+    </svg>`;
+  }
+
+  // ---------- comparison view ----------
+  function renderComparison(rowsF, rowsA){
+    const totF = totales(rowsF);
+    const totA = totales(rowsA);
+    const cuotaInicialF = rowsF[0].cuota, cuotaFinalF = rowsF[rowsF.length-1].cuota;
+    const cuotaInicialA = rowsA[0].cuota, cuotaFinalA = rowsA[rowsA.length-1].cuota;
+
+    document.getElementById('compare-table').innerHTML = `
+      <table class="amort compare">
+        <thead><tr><th>Indicador</th><th>Sistema Francés</th><th>Sistema Alemán</th></tr></thead>
+        <tbody>
+          <tr><td>Cuota inicial</td><td>${fmtCOP(cuotaInicialF)}</td><td>${fmtCOP(cuotaInicialA)}</td></tr>
+          <tr><td>Cuota final</td><td>${fmtCOP(cuotaFinalF)}</td><td>${fmtCOP(cuotaFinalA)}</td></tr>
+          <tr><td>Total intereses</td><td>${fmtCOP(totF.totalInteres)}</td><td>${fmtCOP(totA.totalInteres)}</td></tr>
+          <tr><td>Total pagado</td><td>${fmtCOP(totF.totalCuota)}</td><td>${fmtCOP(totA.totalCuota)}</td></tr>
+        </tbody>
+      </table>
+    `;
+
+    const diff = totF.totalInteres - totA.totalInteres;
+    let rec;
+    if (diff > 1){
+      rec = `El sistema <b>Alemán</b> paga ${fmtCOP(diff)} menos en intereses totales que el sistema Francés (${fmtCOP(totA.totalInteres)} frente a ${fmtCOP(totF.totalInteres)}), porque amortiza capital más rápido desde las primeras cuotas. A cambio, exige una cuota inicial más alta (${fmtCOP(cuotaInicialA)} frente a ${fmtCOP(cuotaInicialF)} del sistema Francés) que va disminuyendo con el tiempo. El sistema <b>Francés</b> mantiene la misma cuota durante todo el crédito (${fmtCOP(cuotaInicialF)}), lo que facilita presupuestar los pagos mes a mes, pero implica pagar más interés en total. Si la prioridad es minimizar el costo financiero y se puede asumir cuotas iniciales más altas, el sistema Alemán conviene más. Si la prioridad es previsibilidad en el pago, el sistema Francés es la mejor opción.`;
+    } else {
+      rec = `Con los datos ingresados, ambos sistemas resultan prácticamente equivalentes en el total de intereses pagados. Recuerda que, en general, el sistema Alemán tiende a costar menos en intereses totales por amortizar capital más rápido, mientras que el sistema Francés ofrece una cuota constante más fácil de presupuestar.`;
+    }
+    document.getElementById('compare-rec').innerHTML = `<span class="rec-label">Recomendación automática</span>${rec}`;
+
+    document.getElementById('chart-compare').innerHTML = lineChartSVG([
+      { data: rowsF.map(r => r.cuota), color: '#16213E' },
+      { data: rowsA.map(r => r.cuota), color: '#BB5A40' },
+    ]);
+  }
+
+  // ---------- main compute ----------
+  function computeAll(){
+    const err = document.getElementById('err-amort');
+    err.textContent = '';
+
+    const monto = parseFloat(document.getElementById('monto').value);
+    const tasaInput = parseFloat(document.getElementById('tasa').value);
+    const periodKey = document.getElementById('periodicidad').value;
+    const cuotas = parseInt(document.getElementById('cuotas').value, 10);
+    const fechaInput = document.getElementById('fecha').value;
+
+    if (isNaN(monto) || monto <= 0){ err.textContent = 'Ingresa un monto válido mayor a 0.'; return; }
+    if (isNaN(tasaInput) || tasaInput <= 0 || tasaInput >= 100){ err.textContent = 'Ingresa una tasa por periodo válida, entre 0% y 100%.'; return; }
+    if (isNaN(cuotas) || cuotas <= 0 || cuotas > 600){ err.textContent = 'El número de cuotas debe estar entre 1 y 600.'; return; }
+
+    const i = tasaInput / 100;
+    const startDate = fechaInput ? new Date(fechaInput + 'T00:00:00') : new Date();
+    const stepMonths = PAY_PERIODS[periodKey].months;
+
+    const rowsF = generarFrances(monto, i, cuotas, startDate, stepMonths);
+    const rowsA = generarAleman(monto, i, cuotas, startDate, stepMonths);
+
+    renderSummary('summary-frances', rowsF, totales(rowsF));
+    renderSummary('summary-aleman', rowsA, totales(rowsA));
+    document.getElementById('chart-frances').innerHTML = stackedBarChartSVG(rowsF);
+    document.getElementById('chart-aleman').innerHTML = stackedBarChartSVG(rowsA);
+    document.getElementById('table-frances').innerHTML = tableHTML(rowsF, 'frances');
+    document.getElementById('table-aleman').innerHTML = tableHTML(rowsA, 'aleman');
+    renderComparison(rowsF, rowsA);
+  }
+
+  document.getElementById('form-amort').addEventListener('submit', e => { e.preventDefault(); computeAll(); });
+
+  // tabs
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected','false'); });
+      tab.classList.add('active'); tab.setAttribute('aria-selected','true');
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + tab.dataset.tab).classList.add('active');
+    });
+  });
+
+  // init with today's date and run a first calculation
+  document.getElementById('fecha').valueAsDate = new Date();
+  computeAll();
+</script>
+
+</body>
+</html>
